@@ -116,7 +116,7 @@ terminate(_Reason, _State, #data{conn=undefined,
 terminate(normal, _State, #data{conn=Pid,
                                  endpoint=Endpoint,
                                  channel=Channel}) ->
-    h2_connection:stop(Pid),
+    cbx_h2_connection:stop(Pid),
     gproc_pool:disconnect_worker(Channel, Endpoint),
     gproc_pool:remove_worker(Channel, Endpoint),
     ok;
@@ -130,7 +130,7 @@ terminate(Reason, _State, #data{conn_pid=Pid,
 
 connect(Data=#data{conn=undefined,
                    endpoint={Transport, Host, Port, SSLOptions, ConnectionSettings}}, From, Actions) ->
-    case h2_client:start_link(Transport, Host, Port, options(Transport, SSLOptions),
+    case cbx_h2_client:start_link(Transport, Host, Port, options(Transport, SSLOptions),
                               ConnectionSettings#{garbage_on_end => true,
                                                   stream_callback_mod => grpcbox_client_stream}) of
         {ok, Conn} ->
@@ -140,7 +140,7 @@ connect(Data=#data{conn=undefined,
             {next_state, disconnected, Data#data{conn=undefined}, [{reply, From, Error}]}
     end;
 connect(Data=#data{conn=Conn, conn_pid=Pid}, From, Actions) when is_pid(Pid) ->
-    h2_connection:stop(Conn),
+    cbx_h2_connection:stop(Conn),
     connect(Data#data{conn=undefined, conn_pid=undefined}, From, Actions).
 
 options(https, Options) ->
